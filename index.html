@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>🐞 Aguila 2026 · Debugging Round | SVCN</title>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f5f9ff;
+      font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+      padding: 24px 16px 40px;
+      color: #0b1e33;
+    }
+
+    .debug-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .hero-debug {
+      background: #0f172a;
+      background-image: linear-gradient(135deg, #13294b, #08182f);
+      color: white;
+      padding: 24px 28px;
+      border-radius: 40px;
+      margin-bottom: 32px;
+      box-shadow: 0 18px 30px -8px rgba(0,0,0,0.2);
+      border: 1px solid #2d3f5e;
+    }
+
+    .title-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .debug-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .debug-title i {
+      color: #fbbf24;
+      font-size: 2.2rem;
+    }
+
+    .college-tag {
+      background: rgba(255,255,240,0.12);
+      padding: 6px 20px;
+      border-radius: 40px;
+      font-weight: 500;
+      backdrop-filter: blur(6px);
+    }
+
+    .subhead {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px 40px;
+      font-size: 1.15rem;
+      opacity: 0.9;
+    }
+
+    .subhead i {
+      margin-right: 8px;
+      color: #7ab7ef;
+    }
+
+    /* intro note */
+    .intro-note {
+      background: #e2eafc;
+      border-radius: 60px;
+      padding: 16px 26px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 500;
+      border: 1px solid #cddfff;
+    }
+
+    .bug-badge {
+      background: #1e293b;
+      color: white;
+      border-radius: 40px;
+      padding: 6px 20px;
+      font-size: 1rem;
+    }
+
+    /* questions grid – vertical stack */
+    .questions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .question-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      border-radius: 36px;
+      padding: 24px 26px;
+      box-shadow: 0 15px 28px -10px rgba(1, 20, 40, 0.12);
+      border: 1px solid rgba(255,255,255,0.9);
+      transition: box-shadow 0.2s;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      border-bottom: 2px dashed #bdd3eb;
+      padding-bottom: 12px;
+    }
+
+    .q-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #0b1e33;
+    }
+
+    .q-desc {
+      margin: 14px 0 8px;
+      font-size: 1.05rem;
+      color: #1e3a5f;
+      padding-right: 8px;
+    }
+
+    .io-hint {
+      background: #f0f6ff;
+      padding: 10px 18px;
+      border-radius: 28px;
+      margin: 16px 0 18px;
+      display: inline-block;
+      font-weight: 500;
+      color: #144272;
+      border-left: 5px solid #2563eb;
+    }
+
+    /* language selector */
+    .lang-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0 12px;
+    }
+
+    .lang-btn {
+      background: #e6edf6;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-btn i {
+      font-size: 1.2rem;
+    }
+
+    .lang-btn.active {
+      background: #0f172a;
+      color: white;
+      box-shadow: 0 8px 14px -6px #0f172a70;
+      border-color: #5789c7;
+    }
+
+    .lang-btn:hover {
+      background: #cddff7;
+    }
+
+    .lang-btn.active:hover {
+      background: #1e2b47;
+    }
+
+    /* code display area */
+    .code-container {
+      margin-top: 6px;
+      border-radius: 24px;
+      background: #0d1f2e;
+      padding: 18px 18px;
+      box-shadow: inset 0 0 0 1px #253c56, 0 8px 12px -4px #04122030;
+      overflow-x: auto;
+    }
+
+    .code-container pre {
+      margin: 0;
+      font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #e3eaf1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .code-container code {
+      color: #d6e6ff;
+    }
+
+    .placeholder-code {
+      color: #a0bbd8;
+      font-style: italic;
+    }
+
+    /* hint area */
+    .hint-section {
+      margin-top: 16px;
+      text-align: right;
+    }
+
+    .hint-toggle {
+      background: none;
+      border: 1px dashed #2c5282;
+      color: #1e3a8a;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #f8fcff;
+    }
+
+    .hint-toggle i {
+      margin-right: 6px;
+    }
+
+    .hint-content {
+      margin-top: 12px;
+      background: #fff7e6;
+      border-radius: 28px;
+      padding: 14px 22px;
+      color: #92400e;
+      border-left: 6px solid #f59e0b;
+      font-weight: 500;
+      display: none;
+    }
+
+    .hint-content.show {
+      display: block;
+    }
+
+    /* footer */
+    .footer-note {
+      margin-top: 42px;
+      text-align: center;
+      color: #2c3e5c;
+      font-weight: 500;
+    }
+
+    /* responsive */
+    @media (max-width: 600px) {
+      .debug-title { font-size: 1.8rem; }
+      .hero-debug { padding: 20px 16px; }
+      .lang-btn { padding: 8px 18px; font-size: 1rem; }
+      .q-title { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="debug-wrapper">
+  
+  <!-- Header -->
+  <div class="hero-debug">
+    <div class="title-line">
+      <span class="debug-title"><i class="fas fa-bug"></i> Debugging Round · AGUILA 2026</span>
+      <span class="college-tag"><i class="fas fa-building-columns"></i> SVCN</span>
+    </div>
+    <div class="subhead">
+      <span><i class="far fa-clock"></i> 3 buggy problems · find & fix</span>
+      <span><i class="fas fa-code"></i> C / Java / Python</span>
+      <span><i class="fas fa-trophy"></i> Logical bugs (no syntax errors)</span>
+    </div>
+  </div>
+
+  <!-- Intro / instruction -->
+  <div class="intro-note">
+    <span><i class="fas fa-mouse-pointer"></i> Select a language below each question — the buggy code appears. Spot the logical error!</span>
+    <span class="bug-badge"><i class="fas fa-lightbulb"></i> Hint available (use after attempt)</span>
+  </div>
+
+  <!-- Questions stack -->
+  <div class="questions-stack">
+    
+    <!-- Q1: Count Vowels -->
+    <div class="question-card" id="q1-card">
+      <div class="card-header">
+        <span class="q-title">🐍 Q1 · Count Vowels</span>
+        <span style="background:#1e3a8a; color:white; padding:4px 18px; border-radius:30px; font-weight:600;">100 pts</span>
+      </div>
+      <div class="q-desc">
+        <i class="fas fa-align-left"></i> Count the number of vowels in the given string. (Vowels: a, e, i, o, u — both cases)
+      </div>
+      <div class="io-hint">
+        <i class="fas fa-arrow-right"></i> Input: single string &nbsp;&nbsp;|&nbsp; Output: integer count
+      </div>
+      
+      <!-- Language buttons -->
+      <div class="lang-selector" id="q1-lang">
+        <button class="lang-btn" data-lang="c" data-q="q1"><i class="fab fa-cuttlefish"></i> C</button>
+        <button class="lang-btn" data-lang="java" data-q="q1"><i class="fab fa-java"></i> Java</button>
+        <button class="lang-btn" data-lang="python" data-q="q1"><i class="fab fa-python"></i> Python</button>
+      </div>
+
+      <!-- Code display -->
+      <div class="code-container">
+        <pre><code id="q1-code" class="placeholder-code">👆 Select a language to view buggy code</code></pre>
+      </div>
+
+      <!-- Hint toggle (bug description) -->
+      <div class="hint-section">
+        <button class="hint-toggle" data-hint="q1-hint"><i class="far fa-eye"></i> Reveal Bug Hint</button>
+        <div id="q1-hint" class="hint-content">
+          🐞 <strong>Bug:</strong> Only lowercase vowels are counted. Uppercase vowels (A,E,I,O,U) are ignored. <br>
+          (In C & Java, also fails if input contains spaces — but the core logical bug is case sensitivity.)
+        </div>
+      </div>
+    </div>
+
+    <!-- Q2: First Non-Repeating Character -->
+    <div class="question-card" id="q2-card">
+      <div class="card-header">
+        <span class="q-title">🔤 Q2 · First Non‑Repeating Character</span>
+        <span style="background:#1e3a8a; color:white; padding:4px 18px; border-radius:30px; font-weight:600;">150 pts</span>
+      </div>
+      <div class="q-desc">
+        <i class="fas fa-align-left"></i> Find the first character that appears only once in the string. Return that character, or -1 if none.
+      </div>
+      <div class="io-hint">
+        <i class="fas fa-arrow-right"></i> Input: string &nbsp;&nbsp;|&nbsp; Output: character or -1
+      </div>
+      
+      <div class="lang-selector" id="q2-lang">
+        <button class="lang-btn" data-lang="c" data-q="q2"><i class="fab fa-cuttlefish"></i> C</button>
+        <button class="lang-btn" data-lang="java" data-q="q2"><i class="fab fa-java"></i> Java</button>
+        <button class="lang-btn" data-lang="python" data-q="q2"><i class="fab fa-python"></i> Python</button>
+      </div>
+
+      <div class="code-container">
+        <pre><code id="q2-code" class="placeholder-code">👆 Select a language to view buggy code</code></pre>
+      </div>
+
+      <div class="hint-section">
+        <button class="hint-toggle" data-hint="q2-hint"><i class="far fa-eye"></i> Reveal Bug Hint</button>
+        <div id="q2-hint" class="hint-content">
+          🐞 <strong>Bug:</strong> Frequency is always set to 1 (instead of incrementing). The code never counts actual occurrences, so every character appears to be unique.
+        </div>
+      </div>
+    </div>
+
+    <!-- Q3: Merge Two Sorted Arrays -->
+    <div class="question-card" id="q3-card">
+      <div class="card-header">
+        <span class="q-title">📦 Q3 · Merge Sorted Arrays</span>
+        <span style="background:#1e3a8a; color:white; padding:4px 18px; border-radius:30px; font-weight:600;">250 pts</span>
+      </div>
+      <div class="q-desc">
+        <i class="fas fa-align-left"></i> Given two sorted arrays, merge them into one sorted sequence. (Print space-separated values)
+      </div>
+      <div class="io-hint">
+        <i class="fas fa-arrow-right"></i> Input: n, then n elements; m, then m elements &nbsp;&nbsp;|&nbsp; Output: merged array
+      </div>
+      
+      <div class="lang-selector" id="q3-lang">
+        <button class="lang-btn" data-lang="c" data-q="q3"><i class="fab fa-cuttlefish"></i> C</button>
+        <button class="lang-btn" data-lang="java" data-q="q3"><i class="fab fa-java"></i> Java</button>
+        <button class="lang-btn" data-lang="python" data-q="q3"><i class="fab fa-python"></i> Python</button>
+      </div>
+
+      <div class="code-container">
+        <pre><code id="q3-code" class="placeholder-code">👆 Select a language to view buggy code</code></pre>
+      </div>
+
+      <div class="hint-section">
+        <button class="hint-toggle" data-hint="q3-hint"><i class="far fa-eye"></i> Reveal Bug Hint</button>
+        <div id="q3-hint" class="hint-content">
+          🐞 <strong>Bug:</strong> The remaining elements from the longer array are never printed. The loop stops when one array is exhausted, leaving leftover elements behind.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <i class="fas fa-flag-checkered"></i> Fix the bugs · Submit corrected code · AGUILA 2026 SVCN
+  </div>
+</div>
+
+<script>
+  (function(){
+    // ----- BUGGY CODE DATABASE -----
+    const codeDB = {
+      q1: {
+        c: `#include <stdio.h>\n\nint main() {\n    char s[100];\n    int count = 0;\n\n    scanf("%s", s);\n\n    for(int i = 0; s[i] != '\\0'; i++) {\n        if(s[i]=='a'||s[i]=='e'||s[i]=='i'||s[i]=='o'||s[i]=='u') {\n            count++;\n        }\n    }\n\n    printf("%d", count);\n    return 0;\n}`,
+        java: `import java.util.*;\n\npublic class Q1 {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n\n        int count = 0;\n        for(char ch : s.toCharArray()) {\n            if("aeiou".indexOf(ch) != -1) {\n                count++;\n            }\n        }\n\n        System.out.println(count);\n    }\n}`,
+        python: `s = input()\ncount = 0\n\nfor ch in s:\n    if ch in "aeiou":\n        count += 1\n\nprint(count)`
+      },
+      q2: {
+        c: `#include <stdio.h>\n#include <string.h>\n\nint main() {\n    char s[100];\n    scanf("%s", s);\n\n    int freq[256] = {0};\n\n    for(int i = 0; i < strlen(s); i++) {\n        freq[s[i]] = 1;\n    }\n\n    for(int i = 0; i < strlen(s); i++) {\n        if(freq[s[i]] == 1) {\n            printf("%c", s[i]);\n            return 0;\n        }\n    }\n\n    printf("-1");\n    return 0;\n}`,
+        java: `import java.util.*;\n\npublic class Q2 {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String s = sc.next();\n\n        HashMap<Character, Integer> map = new HashMap<>();\n\n        for(char ch : s.toCharArray()) {\n            map.put(ch, 1);\n        }\n\n        for(char ch : s.toCharArray()) {\n            if(map.get(ch) == 1) {\n                System.out.println(ch);\n                return;\n            }\n        }\n\n        System.out.println(-1);\n    }\n}`,
+        python: `s = input()\nfreq = {}\n\nfor ch in s:\n    freq[ch] = 1\n\nfor ch in s:\n    if freq[ch] == 1:\n        print(ch)\n        break\nelse:\n    print(-1)`
+      },
+      q3: {
+        c: `#include <stdio.h>\n\nint main() {\n    int n, m;\n    scanf("%d", &n);\n\n    int a[100], b[100];\n    for(int i = 0; i < n; i++) scanf("%d", &a[i]);\n\n    scanf("%d", &m);\n    for(int i = 0; i < m; i++) scanf("%d", &b[i]);\n\n    int i = 0, j = 0;\n\n    while(i < n && j < m) {\n        if(a[i] < b[j]) {\n            printf("%d ", a[i]);\n            i++;\n        } else {\n            printf("%d ", b[j]);\n            j++;\n        }\n    }\n\n    return 0;\n}`,
+        java: `import java.util.*;\n\npublic class Q3 {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for(int i = 0; i < n; i++) a[i] = sc.nextInt();\n\n        int m = sc.nextInt();\n        int[] b = new int[m];\n        for(int i = 0; i < m; i++) b[i] = sc.nextInt();\n\n        int i = 0, j = 0;\n\n        while(i < n && j < m) {\n            if(a[i] < b[j]) {\n                System.out.print(a[i] + " ");\n                i++;\n            } else {\n                System.out.print(b[j] + " ");\n                j++;\n            }\n        }\n    }\n}`,
+        python: `n = int(input())\na = list(map(int, input().split()))\n\nm = int(input())\nb = list(map(int, input().split()))\n\ni = j = 0\nres = []\n\nwhile i < n and j < m:\n    if a[i] < b[j]:\n        res.append(a[i])\n        i += 1\n    else:\n        res.append(b[j])\n        j += 1\n\nprint(*res)`
+      }
+    };
+
+    // ----- Helper: update code block -----
+    function setCode(questionId, lang) {
+      const codeElement = document.getElementById(`${questionId}-code`);
+      if (!codeElement) return;
+      
+      if (codeDB[questionId] && codeDB[questionId][lang]) {
+        codeElement.textContent = codeDB[questionId][lang];
+        codeElement.classList.remove('placeholder-code');
+      } else {
+        codeElement.textContent = '👆 Select a language to view buggy code';
+        codeElement.classList.add('placeholder-code');
+      }
+    }
+
+    // ----- Active button handling (per question) -----
+    function handleLangButtonClick(e) {
+      const btn = e.currentTarget;
+      const lang = btn.getAttribute('data-lang');
+      const question = btn.getAttribute('data-q'); // 'q1', 'q2', 'q3'
+      
+      if (!lang || !question) return;
+
+      // Update active class within the same question group
+      const parentSelector = btn.closest('.lang-selector');
+      if (parentSelector) {
+        parentSelector.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+      }
+      btn.classList.add('active');
+
+      // Set code
+      setCode(question, lang);
+    }
+
+    // ----- Attach listeners to all lang buttons -----
+    const langButtons = document.querySelectorAll('.lang-btn');
+    langButtons.forEach(btn => {
+      btn.addEventListener('click', handleLangButtonClick);
+    });
+
+    // ----- Hint toggle logic -----
+    const hintToggles = document.querySelectorAll('.hint-toggle');
+    hintToggles.forEach(toggle => {
+      toggle.addEventListener('click', function() {
+        const hintId = this.getAttribute('data-hint');
+        const hintDiv = document.getElementById(hintId);
+        if (hintDiv) {
+          hintDiv.classList.toggle('show');
+          // change icon?
+          const icon = this.querySelector('i');
+          if (hintDiv.classList.contains('show')) {
+            this.innerHTML = '<i class="far fa-eye-slash"></i> Hide Hint';
+          } else {
+            this.innerHTML = '<i class="far fa-eye"></i> Reveal Bug Hint';
+          }
+        }
+      });
+    });
+
+    // ----- Optional: set default placeholder (already done) but also if someone clicks language later it's fine.
+    // Pre-fill with nothing selected, all placeholders are shown.
+
+    // For better UX, we can set a default active language for each? But instruction says "select language".
+    // We'll leave them inactive. User must click.
+
+    // Small extra: if someone wants to start with python selected? We'll not force.
+    // However we can make sure that when page loads, no code is shown except placeholder.
+    // Good.
+
+    // Also ensure that if a language is selected, the button stays active.
+    // We'll also handle that if user clicks same language again? It's fine.
+
+    // Additionally, we can pre-emptively fix the code display for C escape issues.
+    // The code strings are already escaped (we used backticks with proper escaping).
+    // All good.
+
+  })();
+</script>
+
+<!-- minor style for code readability -->
+<style>
+  .code-container pre code {
+    display: block;
+    padding: 4px 0;
+    tab-size: 4;
+  }
+  .lang-btn i {
+    pointer-events: none;
+  }
+  .hint-toggle i {
+    pointer-events: none;
+  }
+  .placeholder-code {
+    opacity: 0.8;
+  }
+</style>
+
+</body>
+</html>
